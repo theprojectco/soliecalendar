@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solié — Content Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#F7F3EE; --cream-dark:#EDE6DC; --navy:#1A1A2E; --ink:#2C2C2A; --muted:#888680;
+  --pink-bg:#FBEAF0; --pink:#C4547A; --pink-dark:#72243E;
+  --blue-bg:#E6F1FB; --blue:#378ADD; --blue-dark:#0C447C;
+  --green-bg:#EAF3DE; --green:#639922; --green-dark:#27500A;
+  --purple-bg:#EEEDFE; --purple:#7F77DD; --purple-dark:#3C3489;
+  --gold:#C89B3C; --gold-bg:#FDF6E3;
+  --peach:#E8845A; --peach-bg:#FEF0E8;
+  --teal:#3AAFA9; --teal-bg:#E4F5F4;
+  --border:rgba(44,44,42,0.1); --white:#fff;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;width:220px;height:100vh;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:32px 0;z-index:100}
+.logo{padding:0 24px 28px;border-bottom:1px solid var(--border)}
+.logo h1{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--navy);letter-spacing:3px}
+.logo p{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.nav{padding:20px 0;flex:1}
+.nav-sec{padding:6px 24px 4px;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 24px;font-size:13px;color:var(--muted);cursor:pointer;border-left:2px solid transparent;text-decoration:none;transition:all .2s}
+.nav-item:hover{color:var(--navy);background:var(--cream)}
+.nav-item.active{color:var(--navy);border-left-color:var(--gold);background:var(--cream);font-weight:500}
+.nav-icon{font-size:15px;width:20px;text-align:center}
+.sidebar-foot{padding:16px 24px;border-top:1px solid var(--border);font-size:10px;color:var(--muted);letter-spacing:1px}
+
+/* MAIN */
+.main{margin-left:220px;min-height:100vh;padding:40px 40px 60px}
+.page{display:none}.page.active{display:block}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;flex-wrap:wrap;gap:16px}
+.pt{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;line-height:1.1;color:var(--navy)}
+.pt em{font-style:italic;color:var(--pink)}
+.ps{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:36px}
+.stat{background:var(--white);border-radius:16px;padding:22px 24px;border:1px solid var(--border);position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat.pink::before{background:var(--pink)}.stat.blue::before{background:var(--blue)}
+.stat.green::before{background:var(--green)}.stat.gold::before{background:var(--gold)}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:300;line-height:1;color:var(--navy)}
+.stat-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:6px}
+.stat-s{font-size:11px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+
+/* SECTION TITLE */
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* RESUMEN GRID */
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.rc{background:var(--white);border-radius:16px;border:1px solid var(--border);padding:28px}
+.rc h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:var(--navy);margin-bottom:18px}
+.tbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.tbar-l{font-size:12px;color:var(--ink);width:130px;flex-shrink:0}
+.tbar-t{flex:1;height:6px;background:var(--cream-dark);border-radius:3px;overflow:hidden}
+.tbar-f{height:100%;border-radius:3px}
+.tbar-n{font-size:12px;color:var(--muted);width:24px;text-align:right;flex-shrink:0}
+.reglas{list-style:none}
+.regla{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--ink);line-height:1.5}
+.regla:last-child{border-bottom:none}
+.rdot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:5px}
+.prod-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--cream)}
+.prod-name{font-size:13px;font-weight:500;color:var(--navy)}
+.prod-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* MONTH TABS */
+.mtabs{display:flex;gap:6px;flex-wrap:wrap}
+.mtab{padding:7px 18px;border-radius:20px;border:1px solid var(--border);background:var(--white);font-size:13px;color:var(--muted);cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.mtab:hover{border-color:var(--navy);color:var(--navy)}
+.mtab.active{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:500}
+
+/* LEGEND */
+.legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.lpill{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);cursor:pointer;padding:4px 10px;border-radius:20px;border:1px solid transparent;transition:all .2s}
+.lpill:hover{background:var(--cream-dark)}
+.lpill.active{border-color:var(--border);background:var(--white);color:var(--ink)}
+.ldot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* CALENDAR */
+.cal-wrap{background:var(--white);border-radius:20px;border:1px solid var(--border);overflow:hidden}
+.cal-hdr{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border)}
+.cal-dn{text-align:center;padding:12px 6px;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-cell{min-height:130px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px 6px 6px;transition:background .15s}
+.cal-cell:nth-child(7n){border-right:none}
+.cal-cell.other{background:var(--cream)}
+.cal-cell.other .cal-num{color:rgba(44,44,42,.2)}
+.cal-num{font-size:12px;font-weight:500;color:var(--navy);margin-bottom:5px;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.cal-evs{display:flex;flex-direction:column;gap:2px}
+.cal-ev{border-radius:4px;padding:2px 6px;font-size:10px;font-weight:500;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:3px;transition:all .15s}
+.cal-ev:hover{opacity:.8;transform:translateY(-1px)}
+.cal-ev.frase{background:var(--pink-bg);color:var(--pink-dark)}
+.cal-ev.producto{background:var(--blue-bg);color:var(--blue-dark)}
+.cal-ev.valor{background:var(--green-bg);color:var(--green-dark)}
+.cal-ev.libros{background:var(--purple-bg);color:var(--purple-dark)}
+.ev-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.cal-ev.frase .ev-dot{background:var(--pink)}
+.cal-ev.producto .ev-dot{background:var(--blue)}
+.cal-ev.valor .ev-dot{background:var(--green)}
+.cal-ev.libros .ev-dot{background:var(--purple)}
+/* Historia bars */
+.cal-his{border-radius:4px;padding:2px 6px;font-size:10px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:3px}
+.his-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.h-gold{background:var(--gold-bg);color:#7A5C1E}.h-gold .his-dot{background:var(--gold)}
+.h-peach{background:var(--peach-bg);color:#8B4022}.h-peach .his-dot{background:var(--peach)}
+.h-teal{background:var(--teal-bg);color:#1B6B67}.h-teal .his-dot{background:var(--teal)}
+.h-purple{background:var(--purple-bg);color:var(--purple-dark)}.h-purple .his-dot{background:var(--purple)}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(26,26,46,.35);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:20px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:36px;position:relative;box-shadow:0 20px 60px rgba(26,26,46,.15);animation:su .25s ease}
+@keyframes su{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.m-close{position:absolute;top:18px;right:20px;width:30px;height:30px;border-radius:50%;background:var(--cream);border:none;font-size:14px;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:background .2s}
+.m-close:hover{background:var(--cream-dark);color:var(--ink)}
+.m-eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:4px}
+.m-date{font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:capitalize}
+.m-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;color:var(--navy);line-height:1.2;margin-bottom:14px}
+.m-tags{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:500}
+.tag.frase{background:var(--pink-bg);color:var(--pink-dark)}
+.tag.producto{background:var(--blue-bg);color:var(--blue-dark)}
+.tag.valor{background:var(--green-bg);color:var(--green-dark)}
+.tag.libros{background:var(--purple-bg);color:var(--purple-dark)}
+.caption-box{background:var(--cream);border-radius:12px;padding:18px 20px;margin-bottom:12px}
+.cap-label{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.copy-btn{font-size:10px;padding:4px 12px;border-radius:10px;border:1px solid var(--border);background:var(--white);color:var(--navy);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;font-weight:500}
+.copy-btn:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.copy-btn.copied{background:var(--green);color:#fff;border-color:var(--green)}
+.cap-text{font-size:13px;color:var(--ink);line-height:1.7;white-space:pre-wrap}
+.hash-text{font-size:11px;color:var(--blue);line-height:1.8;margin-top:10px;word-break:break-word}
+.m-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.m-mini{background:var(--cream);border-radius:12px;padding:14px 16px}
+.m-mini-l{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:5px}
+.m-mini-v{font-size:12px;color:var(--ink);font-weight:500;line-height:1.4}
+
+/* HISTORIAS */
+.his-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.hcard{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:18px;transition:all .2s}
+.hcard:hover{border-color:var(--navy);box-shadow:0 4px 20px rgba(26,26,46,.08);transform:translateY(-2px)}
+.hcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.hnum{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--navy);line-height:1}
+.hdesc{font-size:12px;color:var(--ink);line-height:1.5;font-style:italic}
+.hcat{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:8px}
+
+/* SEARCH / FILTER */
+.swrap{position:relative;margin-bottom:20px;max-width:360px}
+.sinput{width:100%;padding:10px 16px 10px 38px;border:1px solid var(--border);border-radius:24px;background:var(--white);font-size:13px;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none;transition:border-color .2s}
+.sinput:focus{border-color:var(--navy)}
+.sicon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.fbtn{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--white);font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.fbtn:hover{border-color:var(--navy);color:var(--navy)}
+.fbtn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* WEEK DOTS */
+.wdots{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:6px;margin-top:12px}
+.wdot{height:40px;border-radius:6px;background:var(--cream-dark);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted);font-weight:500;cursor:pointer;transition:all .2s;position:relative}
+.wdot.done{background:var(--navy);color:rgba(255,255,255,.7)}
+.wdot:hover{transform:scaleY(1.1)}
+.wdot-l{position:absolute;bottom:-18px;font-size:7px;color:var(--muted);white-space:nowrap;text-align:center;left:50%;transform:translateX(-50%)}
+
+/* SCHEDULE INFO BOX */
+.sched-box{background:var(--navy);color:rgba(255,255,255,.85);border-radius:14px;padding:18px 22px;margin-bottom:24px;font-size:12px;line-height:1.6}
+.sched-box strong{color:#fff;font-size:13px}
+.sched-row{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px}
+.sched-day{display:flex;align-items:center;gap:8px}
+.sched-badge{padding:3px 10px;border-radius:8px;font-size:10px;font-weight:600;letter-spacing:.5px}
+
+@media(max-width:900px){
+  .sidebar{width:60px}
+  .logo,.nav-sec,.sidebar-foot{display:none}
+  .nav-item{padding:14px;justify-content:center}
+  .nav-item span:not(.nav-icon){display:none}
+  .main{margin-left:60px;padding:20px}
+  .stats{grid-template-columns:1fr 1fr}
+  .rg{grid-template-columns:1fr}
+  .m-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo"><h1>Solié</h1><p>Content Studio</p></div>
+  <nav class="nav">
+    <div class="nav-sec">Principal</div>
+    <a class="nav-item active" onclick="showPage('resumen');return false" href="#"><span class="nav-icon">◈</span><span>Resumen</span></a>
+    <a class="nav-item" onclick="showPage('calendario');return false" href="#"><span class="nav-icon">◫</span><span>Calendario</span></a>
+    <div class="nav-sec">Contenido</div>
+    <a class="nav-item" onclick="showPage('historias');return false" href="#"><span class="nav-icon">◎</span><span>Historias</span></a>
+    <a class="nav-item" onclick="showPage('guia');return false" href="#"><span class="nav-icon">◉</span><span>Guía</span></a>
+  </nav>
+  <div class="sidebar-foot">Abr – Ago 2025</div>
+</aside>
+
+<main class="main">
+
+<!-- RESUMEN -->
+<div class="page active" id="page-resumen">
+  <div class="ph">
+    <div><h2 class="pt">Panel de <em>control</em></h2><p class="ps">Instagram · @solie.mx · 48 posts · 3 por semana · Abril–Agosto 2025</p></div>
+    <div style="background:var(--navy);color:rgba(255,255,255,.8);padding:8px 16px;border-radius:20px;font-size:11px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;">7 abr → 15 ago 2025</div>
+  </div>
+  <div class="stats">
+    <div class="stat pink"><div class="stat-n">48</div><div class="stat-l">Posts de feed</div><div class="stat-s">3 por semana · ~16 semanas</div></div>
+    <div class="stat blue"><div class="stat-n">53</div><div class="stat-l">Historias disponibles</div><div class="stat-s">4 por semana, días variados</div></div>
+    <div class="stat green"><div class="stat-n">29</div><div class="stat-l">Carruseles</div><div class="stat-s">vs 19 posts individuales</div></div>
+    <div class="stat gold"><div class="stat-n">16</div><div class="stat-l">Semanas de contenido</div><div class="stat-s">7 abr → 15 ago 2025</div></div>
+  </div>
+
+  <div class="sched-box">
+    <strong>Estrategia de publicación basada en data 2025</strong>
+    <div style="margin-top:8px;font-size:11px;opacity:.8;">Martes, Jueves y Viernes tienen el mayor engagement para lifestyle/papelería según análisis de 2M+ posts. El patrón alterna semanalmente para mayor variedad y alcance.</div>
+    <div class="sched-row">
+      <div class="sched-day"><div class="sched-badge" style="background:var(--pink);color:#fff;">S. Impar</div><span>Mar · Jue · Vie</span></div>
+      <div class="sched-day"><div class="sched-badge" style="background:var(--blue);color:#fff;">S. Par</div><span>Lun · Mié · Vie</span></div>
+      <div class="sched-day"><div class="sched-badge" style="background:var(--gold);color:#fff;">Historias</div><span>4 días/semana, 2 con post · 2 intermedios</span></div>
+    </div>
+  </div>
+
+  <div class="rg">
+    <div class="rc">
+      <h3>Distribución de contenido</h3>
+      <div class="tbar"><div class="tbar-l"><span class="tag frase">🌿 Frase</span></div><div class="tbar-t"><div class="tbar-f" style="width:33%;background:var(--pink)"></div></div><div class="tbar-n">16</div></div>
+      <div class="tbar"><div class="tbar-l"><span class="tag producto">📦 Producto</span></div><div class="tbar-t"><div class="tbar-f" style="width:33%;background:var(--blue)"></div></div><div class="tbar-n">16</div></div>
+      <div class="tbar"><div class="tbar-l"><span class="tag valor">📖 Valor</span></div><div class="tbar-t"><div class="tbar-f" style="width:21%;background:var(--green)"></div></div><div class="tbar-n">10</div></div>
+      <div class="tbar"><div class="tbar-l"><span class="tag libros">📚 Libros</span></div><div class="tbar-t"><div class="tbar-f" style="width:12%;background:var(--purple)"></div></div><div class="tbar-n">6</div></div>
+    </div>
+    <div class="rc">
+      <h3>Reglas del feed</h3>
+      <ul class="reglas">
+        <li class="regla"><span class="rdot"></span>No repetir tipo de contenido dos días seguidos</li>
+        <li class="regla"><span class="rdot"></span>No repetir el mismo producto en días consecutivos</li>
+        <li class="regla"><span class="rdot"></span>Historias en días distintos a los posts cuando sea posible</li>
+        <li class="regla"><span class="rdot"></span>Semanas 6–7 enfocadas en Punto y Coma</li>
+        <li class="regla"><span class="rdot"></span>Semana 9 enfocada en Más allá de las fotos</li>
+        <li class="regla"><span class="rdot"></span>Viernes: contenido más emocional/inspiracional</li>
+      </ul>
+    </div>
+    <div class="rc" style="grid-column:1/-1">
+      <h3>Productos en el calendario</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        <div class="prod-item"><span style="font-size:18px">📓</span><div><div class="prod-name">Agenda Atemporal</div><div class="prod-sub">Noche · Cereza · Tulipán · Bloom · Flora · Primavera</div></div></div>
+        <div class="prod-item"><span style="font-size:18px">📋</span><div><div class="prod-name">Kit Planner</div><div class="prod-sub">Plan semanal + To do list + Stickers</div></div></div>
+        <div class="prod-item"><span style="font-size:18px">🥗</span><div><div class="prod-name">Kit Meal Planner</div><div class="prod-sub">Meal planner + Shopping list + Stickers</div></div></div>
+        <div class="prod-item"><span style="font-size:18px">📝</span><div><div class="prod-name">Libretas Mini</div><div class="prod-sub">8×9 cm · 70 hojas · 12 diseños</div></div></div>
+        <div class="prod-item"><span style="font-size:18px">📒</span><div><div class="prod-name">Libretas Engargoladas + Cuadernos de Rayas</div><div class="prod-sub">Para escribir sin límites</div></div></div>
+        <div class="prod-item"><span style="font-size:18px">📚</span><div><div class="prod-name">Punto y Coma · Más allá de las fotos</div><div class="prod-sub">Libros Solié</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDARIO -->
+<div class="page" id="page-calendario">
+  <div class="ph">
+    <div><h2 class="pt">Calendario de <em>contenido</em></h2><p class="ps">Haz clic en cualquier post para ver el caption completo</p></div>
+    <div class="mtabs" id="monthTabs"></div>
+  </div>
+  <div class="legend" id="legend">
+    <span class="lpill active" data-f="all">Todos</span>
+    <span class="lpill" data-f="frase"><span class="ldot" style="background:var(--pink)"></span>Frase</span>
+    <span class="lpill" data-f="producto"><span class="ldot" style="background:var(--blue)"></span>Producto</span>
+    <span class="lpill" data-f="valor"><span class="ldot" style="background:var(--green)"></span>Valor</span>
+    <span class="lpill" data-f="libros"><span class="ldot" style="background:var(--purple)"></span>Libros</span>
+    <span class="lpill" data-f="historia" style="margin-left:8px;padding-left:16px;border-left:1px solid var(--border)"><span class="ldot" style="background:var(--gold);border-radius:50%"></span>Historias</span>
+  </div>
+  <div class="cal-wrap">
+    <div class="cal-hdr">
+      <div class="cal-dn">Dom</div><div class="cal-dn">Lun</div><div class="cal-dn">Mar</div>
+      <div class="cal-dn">Mié</div><div class="cal-dn">Jue</div><div class="cal-dn">Vie</div><div class="cal-dn">Sáb</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+</div>
+
+<!-- HISTORIAS -->
+<div class="page" id="page-historias">
+  <div class="ph"><div><h2 class="pt">Índice de <em>historias</em></h2><p class="ps">53 historias · archivos .jpg / .png</p></div></div>
+  <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px">
+    <div class="swrap" style="margin-bottom:0"><span class="sicon">🔍</span><input class="sinput" id="hSearch" placeholder="Buscar..." oninput="filterH()"></div>
+    <div class="filters" style="margin-bottom:0" id="hFilters">
+      <button class="fbtn active" data-f="all">Todas</button>
+      <button class="fbtn" data-f="frase">🌿 Frase</button>
+      <button class="fbtn" data-f="producto">📦 Producto</button>
+      <button class="fbtn" data-f="valor">📖 Valor</button>
+      <button class="fbtn" data-f="libros">📚 Libros</button>
+    </div>
+  </div>
+  <div class="his-grid" id="hGrid"></div>
+</div>
+
+<!-- GUÍA -->
+<div class="page" id="page-guia">
+  <div class="ph"><div><h2 class="pt">Guía de <em>uso</em></h2><p class="ps">Estrategia, tipos y cómo usar el dashboard</p></div></div>
+  <div class="rg">
+    <div class="rc">
+      <h3>Tipos de contenido</h3>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="padding:14px;border-radius:10px;background:var(--pink-bg)"><span class="tag frase" style="margin-bottom:8px;display:inline-block">🌿 Frase inspiracional</span><p style="font-size:12px;color:var(--ink);line-height:1.5">Posts de reflexión, bienestar y motivación. Sin CTA.</p></div>
+        <div style="padding:14px;border-radius:10px;background:var(--blue-bg)"><span class="tag producto" style="margin-bottom:8px;display:inline-block">📦 Producto</span><p style="font-size:12px;color:var(--ink);line-height:1.5">Posts de productos Solié. Incluyen CTA a solie.mx.</p></div>
+        <div style="padding:14px;border-radius:10px;background:var(--green-bg)"><span class="tag valor" style="margin-bottom:8px;display:inline-block">📖 Valor / Tips</span><p style="font-size:12px;color:var(--ink);line-height:1.5">Guías, listas y tips de organización y journaling. Sin CTA.</p></div>
+        <div style="padding:14px;border-radius:10px;background:var(--purple-bg)"><span class="tag libros" style="margin-bottom:8px;display:inline-block">📚 Libros</span><p style="font-size:12px;color:var(--ink);line-height:1.5">Punto y Coma y Más allá de las fotos. Con CTA.</p></div>
+      </div>
+    </div>
+    <div class="rc">
+      <h3>Patrón semanal</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+        <div style="padding:12px 16px;background:var(--navy);border-radius:10px;color:#fff"><div style="font-size:12px;font-weight:600;margin-bottom:4px">Semanas impares → Mar · Jue · Vie</div><div style="font-size:11px;opacity:.7">Mayor engagement de martes a jueves según data 2025</div></div>
+        <div style="padding:12px 16px;background:var(--cream-dark);border-radius:10px"><div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:4px">Semanas pares → Lun · Mié · Vie</div><div style="font-size:11px;color:var(--muted)">Variedad + boost de lifestyle en viernes</div></div>
+        <div style="padding:12px 16px;background:var(--gold-bg);border-radius:10px"><div style="font-size:12px;font-weight:600;color:#7A5C1E;margin-bottom:4px">Historias → 4 días/semana</div><div style="font-size:11px;color:#9B7A30">2 coinciden con post · 2 en días intermedios</div></div>
+      </div>
+      <h3>Cómo usar el dashboard</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+        <div style="padding:14px;background:var(--cream);border-radius:10px;display:flex;gap:12px"><span style="font-size:18px">◫</span><div><div style="font-size:13px;font-weight:500;color:var(--navy);margin-bottom:3px">Calendario</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Clic en cualquier post → caption listo para copiar con un botón.</div></div></div>
+        <div style="padding:14px;background:var(--cream);border-radius:10px;display:flex;gap:12px"><span style="font-size:18px">◎</span><div><div style="font-size:13px;font-weight:500;color:var(--navy);margin-bottom:3px">Historias</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Busca por número, categoría o palabra clave.</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeOverlay(event)">
+  <div class="modal">
+    <button class="m-close" onclick="closeModal()">✕</button>
+    <div class="m-eyebrow">Caption listo para publicar</div>
+    <div class="m-date" id="mDate"></div>
+    <div class="m-title" id="mTitle"></div>
+    <div class="m-tags" id="mTags"></div>
+    <div class="caption-box">
+      <div class="cap-label">Caption para Instagram <button class="copy-btn" id="copyBtn" onclick="copyCaption()">Copiar todo</button></div>
+      <div class="cap-text" id="mCaption"></div>
+      <div class="hash-text" id="mHash"></div>
+    </div>
+    <div class="m-row">
+      <div class="m-mini"><div class="m-mini-l">Formato</div><div class="m-mini-v" id="mFormato"></div></div>
+      <div class="m-mini"><div class="m-mini-l">Historia sugerida</div><div class="m-mini-v" id="mHis"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────
+// DATA: 48 posts, 3/semana, alternando Mar/Jue/Vie y Lun/Mié/Vie
+// Semanas impares (1,3,5...): Mar · Jue · Vie
+// Semanas pares  (2,4,6...): Lun · Mié · Vie
+// Empieza semana 7 abr 2025 → termina ~15 ago 2025
+// ─────────────────────────────────────────────────
+const posts = [
+// ── SEMANA 1 (7-11 abr) · MAR/JUE/VIE ──────────────────────────────────
+{f:"2025-04-08",tipo:"frase",id:"Post 1 — Carrusel",fmt:"Carrusel · Blanco/rosa",his:"1.jpg",
+ cap:`Claridad primero, acción después.\n\nAntes de correr, necesitas saber a dónde vas.\nAntes de hacer, necesitas saber qué importa.\n\nUna sola intención escrita puede cambiar cómo se siente todo tu día.\n\n¿Con qué intención empieza la tuya hoy? 🌿`,
+ tags:"#Solie #Journaling #ClaridadMental #OrganizaTuVida #HábitosPositivos #DesarrolloPersonal #AgendaAtemporal #PlanificaciónPersonal #MindsetPositivo #VidaOrganizada"},
+{f:"2025-04-10",tipo:"producto",id:"Post 8 — Agenda Flor de Noche",fmt:"Individual · Blanco/negro",his:"28.jpg",
+ cap:`La Agenda Flor de Noche llegó para acompañarte en cada momento del día.\n\nMinimalista por fuera. Completa por dentro.\n\nPlanillas semanales, tracker de hábitos, espacio para reflexionar y páginas en blanco para lo que necesites.\n\nSin fechas. Sin presión. A tu ritmo.\n\nEncuéntrala en solie.mx 🌿`,
+ tags:"#Solie #AgendaAtemporal #FlorDeNoche #AgendaMinimalista #OrganizaTuVida #PapeleríaCreativa #AgendaBonita #soliemx #TiendaEnLinea #VidaOrganizada"},
+{f:"2025-04-11",tipo:"frase",id:"Post 3",fmt:"Individual · Blanco/dorado",his:"2.jpg",
+ cap:`Si controlas tu día, controlas tu vida.\n\nNo se trata de ser perfecta o de tenerlo todo resuelto.\nSe trata de empezar.\nDe escribir una cosa.\nDe decidir cómo quieres que se sienta tu día.\n\nEl control no llega solo. Empieza en un papel. 🌿`,
+ tags:"#Solie #FraseDelDía #Motivación #OrganizaTuVida #HábitosPositivos #MindsetPositivo #DesarrolloPersonal #JournalingEnEspañol #CrecimientoPersonal #VidaIntencional"},
+// ── SEMANA 2 (14-18 abr) · LUN/MIÉ/VIE ─────────────────────────────────
+{f:"2025-04-14",tipo:"valor",id:"Post 16 — Carrusel",fmt:"Carrusel · Blanco/verde",his:"30.jpg",
+ cap:`Organizar tu semana no tiene que ser complicado.\n\nSolo necesitas un sistema simple que realmente funcione para ti.\n\nDesliza para ver los 3 pasos que usamos en Solié 👉\n\n¿Qué parte de tu semana se te hace más difícil de organizar? 🌿`,
+ tags:"#Solie #OrganizaTuSemana #TipsDeOrganización #ProductividadFemenina #SistemaDeOrganización #HábitosPositivos #PlanificaciónSemanal #JournalingEnEspañol #VidaOrganizada #CrecimientoPersonal"},
+{f:"2025-04-16",tipo:"frase",id:"Post 4",fmt:"Individual · Blanco/azul",his:"31.jpg",
+ cap:`Anota la idea ahora.\n\nNo después. No "cuando llegues a casa". Ahora.\n\nTu yo del futuro te lo va a agradecer.\n\nLas ideas no esperan — pero las libretas sí están listas para recibirlas. 🌿`,
+ tags:"#Solie #AnotaTodo #IdeasQueInspiran #JournalingEnEspañol #HábitosCreativos #LibretaMini #OrganizaTuMente #Productividad #FraseMotivacional #DesarrolloPersonal"},
+{f:"2025-04-18",tipo:"valor",id:"Post 11",fmt:"Individual · Blanco/naranja",his:"25.jpg",
+ cap:`¿No sabes cómo empezar a escribir en tu diario?\n\nEmpieza con una de estas frases:\n\n✍️ "Hoy me siento..."\n✍️ "Lo que más me preocupa en este momento es..."\n✍️ "Si pudiera cambiar algo de esta semana..."\n\nNo tiene que ser perfecto. Solo tiene que ser tuyo. 🌿`,
+ tags:"#Solie #Journaling #EmpiezaAEscribir #JournalingEnEspañol #HábitosPositivos #AutoConocimiento #BienestarEmocional #DiarioPersonal #DesarrolloPersonal #EscribirParaCrecer"},
+// ── SEMANA 3 (21-25 abr) · MAR/JUE/VIE ─────────────────────────────────
+{f:"2025-04-22",tipo:"frase",id:"Post 5",fmt:"Individual · Coral/lavanda",his:"27.jpg",
+ cap:`Una semana bien planeada no es una semana perfecta.\n\nEs una semana vivida.\nCon intención.\nCon presencia.\nCon claridad de lo que importa.\n\n¿Ya sabes qué quieres que pase esta semana? 🌿`,
+ tags:"#Solie #NuevaSemana #SemanaConIntención #OrganizaTuVida #HábitosPositivos #PlanificaciónSemanal #VidaOrganizada #MindsetPositivo #FraseInspiracional #MartesMotivaciónl"},
+{f:"2025-04-24",tipo:"producto",id:"Post 21 — Carrusel",fmt:"Carrusel 3 diap. · Blanco/multicolor",his:"40.jpg",
+ cap:`La Agenda Flor de Noche tiene todo lo que necesitas para empezar bien cualquier día.\n\nDesliza para ver su interior completo: planillas semanales, tracker de hábitos y mucho más 👉\n\nSin fechas. A tu ritmo. Para siempre.\n\nEncuéntrala en solie.mx 🌿`,
+ tags:"#Solie #AgendaAtemporal #FlorDeNoche #InteriorDeAgenda #TrackerDeHábitos #OrganizaTuVida #AgendaBonita #soliemx #PapeleríaCreativa #HábitosPositivos"},
+{f:"2025-04-25",tipo:"frase",id:"Post 9",fmt:"Individual · Blanco/azul",his:"4.jpg",
+ cap:`No se trata de hacer más.\nSe trata de hacer lo que importa.\n\nLa productividad real no se mide en listas largas — se mide en cuánto de lo que hiciste hoy te acercó a donde quieres estar.\n\nHaz menos. Haz lo que importa. 🌿`,
+ tags:"#Solie #ProductividadReal #HacerLoQueImporta #FraseDelDía #MindsetPositivo #DesarrolloPersonal #OrganizaTuVida #CrecimientoPersonal #IntenciónDiaria #HábitosPositivos"},
+// ── SEMANA 4 (28 abr-2 may) · LUN/MIÉ/VIE ──────────────────────────────
+{f:"2025-04-28",tipo:"valor",id:"Post 10 — Carrusel",fmt:"Carrusel · Amarillo/dorado",his:"26.jpg",
+ cap:`¿Tienes una agenda pero sientes que no le sacas todo el provecho?\n\nEsto es para ti. 🌿\n\nDesliza para ver 5 formas de usar tu agenda que van mucho más allá de solo anotar citas 👉`,
+ tags:"#Solie #UsaTuAgenda #TipsDeOrganización #AgendaAtemporal #JournalingEnEspañol #OrganizaTuVida #HábitosPositivos #ProductividadFemenina #PlanificaciónPersonal #VidaOrganizada"},
+{f:"2025-04-30",tipo:"frase",id:"Post 35",fmt:"Individual · Rosa/coral",his:"19.jpg",
+ cap:`Si hoy solo pudieras con una cosa —\nque fuera suficiente.\n\nNo todos los días tienen el mismo nivel de energía.\nY está bien.\n\nHaz lo que puedas con lo que tienes hoy.\nEso siempre es suficiente. 🌿`,
+ tags:"#Solie #AutoCompasiónActiva #BienestarEmocional #FraseInspiracional #SaludMental #CrecimientoPersonal #DesarrolloPersonal #HábitosPositivos #MindsetPositivo #VidaIntencional"},
+{f:"2025-05-02",tipo:"producto",id:"Post 29 — Carrusel",fmt:"Carrusel · Blanco/crema",his:"13.jpg",
+ cap:`Tu semana no se planea sola. 📋\n\nPero con el Kit Planner de Solié, se hace mucho más fácil.\n\nDesliza para ver todo lo que incluye 👉\n\nPlan semanal + Plan de hoy + To do list + Stickers ✨\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #KitPlanner #PlanificaciónSemanal #PlannerGirl #OrganizaTuVida #soliemx #HábitosPositivos #AgendaCreativa #ProductividadFemenina #PapeleríaCreativa"},
+// ── SEMANA 5 (5-9 may) · MAR/JUE/VIE ───────────────────────────────────
+{f:"2025-05-06",tipo:"valor",id:"Post 12",fmt:"Individual · Blanco/rosa lila",his:"24.jpg",
+ cap:`El domingo no es solo para descansar.\nEs también para prepararte.\n\n3 cosas que puedes hacer hoy para que tu semana fluya mejor:\n\n① Revisa lo que quedó pendiente la semana pasada\n② Escribe tus 3 prioridades de los próximos días\n③ Bloquea tiempo para lo que más importa\n\nNo se trata de controlar todo — se trata de entrar a la semana con intención. 🌿`,
+ tags:"#Solie #PlanificaciónSemanal #DomingodeOrganización #HábitosPositivos #OrganizaTuVida #ProductividadFemenina #TipsDeOrganización #SemanaProductiva #JournalingEnEspañol #VidaOrganizada"},
+{f:"2025-05-08",tipo:"producto",id:"Post 20 — Carrusel",fmt:"Carrusel · Blanco/multicolor",his:"37.jpg",
+ cap:`Una agenda para cada estilo de vida. ✨\n\nLa Agenda Atemporal existe en 6 diseños diferentes porque cada persona planea diferente — y eso está perfecto.\n\nDesliza para conocerlas todas y encontrar la tuya 👉\n\nDisponibles en solie.mx 🌿`,
+ tags:"#Solie #AgendaAtemporal #AgendaPersonalizada #ColecciónSolie #OrganizaTuVida #AgendaBonita #PapeleríaCreativa #soliemx #AgendaSinFechas #VidaOrganizada"},
+{f:"2025-05-09",tipo:"valor",id:"Post 13",fmt:"Individual · Azul pálido",his:"20.jpg",
+ cap:`¿Tienes 5 minutos? Es suficiente para organizar tu semana.\n\nEl sistema que usamos:\n\n📌 Lunes: escribe tus 3 prioridades de la semana\n📌 Miércoles: revisa cómo vas y ajusta si es necesario\n📌 Viernes: cierra la semana y prepara la siguiente\n\nSimple. Constante. Efectivo.\n\n¿Lo vas a intentar esta semana? 🌿`,
+ tags:"#Solie #OrganizaTuSemana #SistemaDeOrganización #TipsDeProductividad #PlanificaciónSemanal #HábitosPositivos #ProductividadFemenina #VidaOrganizada #JournalingEnEspañol #EficienciaPersonal"},
+// ── SEMANA 6 (12-16 may) · LUN/MIÉ/VIE ─────────────────────────────────
+{f:"2025-05-12",tipo:"libros",id:"Post 44 — Carrusel",fmt:"Carrusel · Crema/lila",his:"29.jpg",
+ cap:`Hay preguntas que solo se responden cuando las escribes.\n\nNo cuando las piensas.\nNo cuando las hablas.\nCuando las escribes.\n\nPunto y Coma es el libro que te invita a hacerlo — a detenerte, a preguntarte, a escucharte de verdad.\n\nDesliza para conocerlo 👉 🌿`,
+ tags:"#Solie #PuntoYComa #LibrosSolie #Journaling #AutoConocimiento #EscribirParaCrecer #JournalingEnEspañol #LibrosQueInspiran #DesarrolloPersonal #BienestarEmocional"},
+{f:"2025-05-14",tipo:"frase",id:"Post 2",fmt:"Individual · Blanco/dorado",his:"7.jpg",
+ cap:`Claridad primero.\nAcción después.\n\nCuando sabes exactamente qué quieres y por qué lo quieres, actuar se vuelve mucho más fácil.\n\nEl caos no siempre es falta de tiempo — a veces es falta de claridad.\n\nEmpieza por ahí. 🌿`,
+ tags:"#Solie #ClaridadMental #FraseDelDía #MindsetPositivo #DesarrolloPersonal #OrganizaTuMente #HábitosPositivos #CrecimientoPersonal #IntenciónDiaria #VidaIntencional"},
+{f:"2025-05-16",tipo:"libros",id:"Post 33 — Carrusel",fmt:"Carrusel · Crema/lila",his:"38.jpg",
+ cap:`Escribir es una de las formas más honestas de escucharte.\n\nPunto y Coma es el libro que te acompaña en ese proceso.\nLleno de preguntas que no siempre nos hacemos — pero que necesitamos responder.\n\nDesliza para conocerlo por dentro 👉\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #PuntoYComa #LibrosSolie #Journaling #AutoConocimiento #EscribirParaCrecer #LibrosQueInspiran #soliemx #DesarrolloPersonal #JournalingEnEspañol"},
+// ── SEMANA 7 (19-23 may) · MAR/JUE/VIE ─────────────────────────────────
+{f:"2025-05-20",tipo:"valor",id:"Post 14 — Carrusel",fmt:"Carrusel · Verde salvia/crema",his:"34.jpg",
+ cap:`Escribir no es solo organizar el tiempo.\nEs también una forma de conocerte.\n\nDesliza para ver 3 preguntas que puedes escribir hoy para conectar contigo misma 👉\n\n¿Tienes un espacio para escribir sin juicios? 🌿`,
+ tags:"#Solie #Journaling #AutoConocimiento #EscribirParaCrecer #JournalingEnEspañol #BienestarEmocional #DesarrolloPersonal #ReflexiónPersonal #HábitosPositivos #InteligenciaEmocional"},
+{f:"2025-05-22",tipo:"libros",id:"Post 45 — Carrusel",fmt:"Carrusel · Crema/dorado",his:"45.jpg",
+ cap:`¿Cuándo fue la última vez que te preguntaste algo tuyo?\n\nNo sobre el trabajo. No sobre los demás. Sobre ti.\n\nPunto y Coma te invita a hacerlo — con preguntas que abren puertas hacia ti misma.\n\nDesliza para ver de qué trata 👉 🌿`,
+ tags:"#Solie #PuntoYComa #LibrosSolie #AutoConocimiento #Journaling #EscribirParaCrecer #ReflexiónPersonal #JournalingEnEspañol #DesarrolloPersonal #BienestarEmocional"},
+{f:"2025-05-23",tipo:"frase",id:"Post 6",fmt:"Individual · Verde salvia/blanco",his:"6.jpg",
+ cap:`Lo que escribes no se pierde.\nSe convierte en claridad.\n\nCada palabra que pones en papel es un paso más cerca de entenderte, de ordenarte, de saber qué quieres de verdad.\n\nEscribe hoy. Aunque no sepas cómo empezar. 🌿`,
+ tags:"#Solie #EscribirParaCrecer #Journaling #JournalingEnEspañol #ClaridadMental #AutoConocimiento #BienestarEmocional #HábitosPositivos #DesarrolloPersonal #VidaIntencional"},
+// ── SEMANA 8 (26-30 may) · LUN/MIÉ/VIE ─────────────────────────────────
+{f:"2025-05-26",tipo:"producto",id:"Post 40 — Carrusel",fmt:"Carrusel · Verde pálido/blanco",his:"5.jpg",
+ cap:`Comer bien también es una forma de cuidarte. 🥗\n\nY cuidarte empieza por planear.\n\nEl Kit Meal Planner de Solié tiene todo lo que necesitas para organizar tus comidas de la semana de forma simple y bonita.\n\nDesliza para ver qué incluye 👉\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #KitMealPlanner #MealPlanning #OrganizaTuComida #ComerBienEsCuidarte #soliemx #HábitosPositivos #BienestarFemenino #PlanificaciónSemanal #VidaSaludable"},
+{f:"2025-05-28",tipo:"frase",id:"Post 7 — Carrusel",fmt:"Carrusel · Blanco/dorado",his:"8.jpg",
+ cap:`Una agenda bien usada es como tener un asistente silencioso.\n\nEstá ahí antes de que lo necesites.\nNo te juzga si cambias de planes.\nTe ayuda a ver todo con más claridad.\n\n¿Cuánto le estás sacando a la tuya? Desliza 👉 🌿`,
+ tags:"#Solie #AgendaAtemporal #TipsDeOrganización #UsaTuAgenda #OrganizaTuVida #HábitosPositivos #ProductividadFemenina #AgendaBonita #VidaOrganizada #PlanificaciónPersonal"},
+{f:"2025-05-30",tipo:"producto",id:"Post 15",fmt:"Individual · Crema/naranja mostaza",his:"7.jpg",
+ cap:`Tu agenda no organiza tu tiempo.\nOrganiza tu vida.\n\nCuando escribes tus prioridades, tus metas, tus hábitos — estás tomando decisiones sobre lo que importa.\n\nEso es más que productividad.\nEso es intención.\n\nConoce la colección completa de Agendas Atemporales en solie.mx 🌿`,
+ tags:"#Solie #AgendaAtemporal #OrganizaTuVida #AgendaBonita #soliemx #HábitosPositivos #ProductividadFemenina #VidaOrganizada #ColecciónSolie #PapeleríaCreativa"},
+// ── SEMANA 9 (2-6 jun) · MAR/JUE/VIE ───────────────────────────────────
+{f:"2025-06-03",tipo:"libros",id:"Post 46 — Carrusel",fmt:"Carrusel · Azul pálido/crema",his:"33.jpg",
+ cap:`Las historias de tus abuelos merecen ser escritas.\n\nAntes de que el tiempo las borre.\nAntes de que ya no puedas preguntarles.\n\nMás allá de las fotos es el libro que te guía para documentar y preservar esas historias que son parte de ti.\n\nDesliza para conocerlo 👉 🌿`,
+ tags:"#Solie #MásAlláDeLasFotos #LibrosSolie #MemoriaFamiliar #HistoriasDeVida #PreservarRecuerdos #LibrosQueInspiran #DesarrolloPersonal #HerenciaFamiliar #EscribirParaCrecer"},
+{f:"2025-06-05",tipo:"libros",id:"Post 32 — Carrusel",fmt:"Carrusel · Cálido/azul",his:"39.jpg",
+ cap:`¿Cuánto sabes de la vida de tus abuelos más allá de las fotos?\n\nMás allá de las fotos es el libro que te ayuda a ir más profundo — a documentar historias, memorias y momentos que merecen no olvidarse.\n\nDesliza para conocer todo lo que incluye 👉\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #MásAlláDeLasFotos #LibrosSolie #MemoriaFamiliar #HistoriasDeVida #soliemx #LibrosQueInspiran #DesarrolloPersonal #HerenciaFamiliar #PreservarRecuerdos"},
+{f:"2025-06-06",tipo:"frase",id:"Post 19 — Carrusel",fmt:"Carrusel · Rosa/crema",his:"23.jpg",
+ cap:`Tu agenda no es para ser perfecta.\nEs para ayudarte a respirar.\n\nNo se trata de tener todo planeado al milímetro.\nSe trata de tener un lugar donde poner lo que llevas en la cabeza para que tu mente pueda descansar.\n\nDesliza para recordarte por qué empezaste 🌿`,
+ tags:"#Solie #AgendaAtemporal #FraseInspiracional #OrganizaTuVida #HábitosPositivos #VidaIntencional #JournalingEnEspañol #MindsetPositivo #DesarrolloPersonal #BienestarEmocional"},
+// ── SEMANA 10 (9-13 jun) · LUN/MIÉ/VIE ─────────────────────────────────
+{f:"2025-06-09",tipo:"valor",id:"Post 22 — Carrusel",fmt:"Carrusel · Blanco/multicolor",his:"42.jpg",
+ cap:`¿Ya conoces todo lo que puede hacer tu Agenda Atemporal?\n\nMás allá del plan semanal, tiene espacio para rastrear hábitos, reflexionar, organizar proyectos y mucho más.\n\nDesliza para ver el interior completo 👉\n\nUna agenda que crece contigo. 🌿`,
+ tags:"#Solie #AgendaAtemporal #InteriorDeAgenda #TrackerDeHábitos #TipsDeOrganización #OrganizaTuVida #HábitosPositivos #AgendaBonita #PlanificaciónPersonal #VidaOrganizada"},
+{f:"2025-06-11",tipo:"frase",id:"Post 36",fmt:"Individual · Azul pálido",his:"21.jpg",
+ cap:`La constancia de todos los días.\n\nNo el esfuerzo heroico de una sola vez.\nNo la motivación que llega y se va.\n\nLa constancia tranquila de hacer una pequeña cosa, todos los días, en la dirección correcta.\n\nEso es lo que construye. 🌿`,
+ tags:"#Solie #Constancia #HábitosPositivos #FraseInspiracional #CrecimientoPersonal #DesarrolloPersonal #MindsetPositivo #VidaIntencional #PequeñosGrandesPasos #Journaling"},
+{f:"2025-06-13",tipo:"producto",id:"Post 43 — Carrusel",fmt:"Carrusel · Rosa/blanco",his:"48.jpg",
+ cap:`Para escribir sin límites. 📓\n\nLos Cuadernos de Rayas de Solié están pensados para quienes necesitan espacio — para ideas, proyectos, notas o lo que sea que esté en tu mente.\n\nDesliza para ver los diseños disponibles 👉\n\nEncuéntralos en solie.mx 🌿`,
+ tags:"#Solie #CuadernosDeRayas #PapeleríaCreativa #AnotaTodo #soliemx #ColecciónSolie #EscribirSinLímites #LibretaBonita #HábitosCreativos #OrganizaTuVida"},
+// ── SEMANA 11 (16-20 jun) · MAR/JUE/VIE ────────────────────────────────
+{f:"2025-06-17",tipo:"producto",id:"Post 25 — Carrusel",fmt:"Carrusel · Rosa/crema",his:"43.jpg",
+ cap:`El momento de empezar no es cuando todo esté listo.\nEs ahora. ✨\n\nLa Agenda Atemporal (diseño Bloom) está pensada para quienes crean, planean y sueñan sin esperar el momento perfecto.\n\nDesliza para verla por dentro 👉\n\nEncuéntrala en solie.mx 🌿`,
+ tags:"#Solie #AgendaAtemporal #AgendaBloom #AgendaFloral #ColecciónSolie #soliemx #OrganizaTuVida #AgendaBonita #PapeleríaCreativa #ElMomentoEsAhora"},
+{f:"2025-06-19",tipo:"frase",id:"Post 18",fmt:"Individual · Blanco/azul",his:"22.jpg",
+ cap:`Empezar de nuevo no es fallar.\n\nEs parte del proceso.\n\nCada vez que retomas un hábito, una meta, una rutina — no estás volviendo al inicio. Estás llegando más lejos que antes, con más experiencia.\n\nEmpieza de nuevo. Cuantas veces sea necesario. 🌿`,
+ tags:"#Solie #EmpezarDeNuevo #HábitosPositivos #FraseInspiracional #CrecimientoPersonal #MindsetPositivo #DesarrolloPersonal #BienestarEmocional #VidaIntencional #JournalingEnEspañol"},
+{f:"2025-06-20",tipo:"producto",id:"Post 28 — Carrusel",fmt:"Carrusel · Blanco/verde",his:"32.jpg",
+ cap:`Planear tus comidas es un acto de amor propio. 🥗\n\nEl Kit Meal Planner de Solié te ayuda a hacerlo de forma simple, visual y sin estrés.\n\nMeal planner semanal + Shopping list + Stickers\n\nDesliza para ver todo lo que incluye 👉\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #KitMealPlanner #MealPlanning #OrganizaTuComida #soliemx #ComerBienEsCuidarte #HábitosPositivos #VidaSaludable #PapeleríaCreativa #BienEstar"},
+// ── SEMANA 12 (23-27 jun) · LUN/MIÉ/VIE ────────────────────────────────
+{f:"2025-06-23",tipo:"valor",id:"Post 17 — Carrusel",fmt:"Carrusel · Rosa/blanco",his:"35.jpg",
+ cap:`Escribir no es solo recordar.\n\nEs entenderte a ti misma.\n\nCuando pones en palabras lo que sientes, lo que piensas, lo que quieres — empieza a tener forma. Empieza a tener sentido.\n\nDesliza para ver cómo puede verse un momento de escritura contigo misma 🌿`,
+ tags:"#Solie #EscribirParaCrecer #Journaling #AutoConocimiento #JournalingEnEspañol #BienestarEmocional #DesarrolloPersonal #AgendaAtemporal #VidaIntencional #FraseInspiracional"},
+{f:"2025-06-25",tipo:"frase",id:"Post 37",fmt:"Individual · Rosa pálido",his:"3.jpg",
+ cap:`No tienes que tenerlo todo resuelto para empezar a escribir.\n\nDe hecho, escribir es justo lo que te ayuda a resolverlo.\n\nToma tu libreta.\nAbre la página.\nEscribe lo primero que llegue.\n\nEso ya es suficiente para empezar. 🌿`,
+ tags:"#Solie #EmpiezaAEscribir #Journaling #JournalingEnEspañol #HábitosPositivos #AutoConocimiento #BienestarEmocional #DesarrolloPersonal #EscribirParaCrecer #DiarioPersonal"},
+{f:"2025-06-27",tipo:"producto",id:"Post 26",fmt:"Individual · Blanco/rosa",his:"15.jpg",
+ cap:`Pequeña. Bonita. Tuya. 🌿\n\nLas Libretas Mini de Solié son perfectas para llevar a todos lados — en la bolsa, en el escritorio, en la mesita de noche.\n\n8×9 cm · 70 hojas · 12 diseños disponibles\n\nPara anotar ideas, listas rápidas o ese pensamiento que no quieres olvidar.\n\nEncuéntralas en solie.mx ✨`,
+ tags:"#Solie #LibretasMini #PapeleríaCreativa #AnotaTodo #soliemx #OrganizaTuVida #LibretaBonita #HábitosCreativos #ColecciónSolie #PapeleríaMexicana"},
+// ── SEMANA 13 (30 jun-4 jul) · MAR/JUE/VIE ─────────────────────────────
+{f:"2025-07-01",tipo:"frase",id:"Post 9b",fmt:"Individual · Blanco/naranja",his:"12.jpg",
+ cap:`Escribir es pensar con las manos.\n\nCuando no puedes ordenar lo que tienes en la cabeza, ponlo en papel.\n\nSe ordena solo.\nSe vuelve claro.\nSe vuelve posible.\n\n¿Cuándo fue la última vez que escribiste sin propósito? 🌿`,
+ tags:"#Solie #EscribirParaCrecer #ClaridadMental #Journaling #JournalingEnEspañol #AutoConocimiento #BienestarEmocional #DesarrolloPersonal #HábitosPositivos #PensamientoCreativo"},
+{f:"2025-07-03",tipo:"producto",id:"Post 34 — Carrusel",fmt:"Carrusel · Crema/lila",his:"36.jpg",
+ cap:`Punto y Coma no es solo un libro.\nEs una conversación contigo misma.\n\nLleno de preguntas que abren espacio para reflexionar, para recordar, para entenderte mejor.\n\nDesliza para conocer su interior completo 👉\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #PuntoYComa #LibrosSolie #AutoConocimiento #Journaling #EscribirParaCrecer #soliemx #JournalingEnEspañol #LibrosQueInspiran #DesarrolloPersonal"},
+{f:"2025-07-04",tipo:"frase",id:"Post 3_1",fmt:"Individual · Blanco/dorado",his:"17.jpg",
+ cap:`Un hábito pequeño mueve montañas.\n\nNo necesitas un cambio radical.\nNecesitas una pequeña acción, repetida con constancia.\n\nEscribir cinco minutos cada día.\nPlanear tu semana cada domingo.\nAnotar tres cosas que salieron bien.\n\nLo pequeño siempre suma. 🌿`,
+ tags:"#Solie #HábitosPositivos #PequeñosGrandesPasos #FraseInspiracional #CrecimientoPersonal #DesarrolloPersonal #Journaling #MindsetPositivo #VidaIntencional #Constancia"},
+// ── SEMANA 14 (7-11 jul) · LUN/MIÉ/VIE ─────────────────────────────────
+{f:"2025-07-07",tipo:"producto",id:"Post 38 — Carrusel",fmt:"Carrusel · Amarillo/crema",his:"16.jpg",
+ cap:`Tu semana también empieza aquí. 📋\n\nCon el Kit Planner de Solié, planear no se siente como una obligación — se siente como cuidado.\n\nPlan semanal · Plan de hoy · To do list · Stickers\n\nDesliza para ver todo lo que incluye 👉\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #KitPlanner #PlanificaciónSemanal #OrganizaTuVida #soliemx #PlannerGirl #HábitosPositivos #ProductividadFemenina #SemanaProductiva #PapeleríaCreativa"},
+{f:"2025-07-09",tipo:"valor",id:"Post 39 — Carrusel",fmt:"Carrusel · Blanco/rosa",his:"9.jpg",
+ cap:`Organizar tu semana en tres pasos. Así de simple.\n\n① Define tus prioridades de la semana\n② Divide las tareas por día\n③ Revisa y ajusta a mitad de semana\n\nLo complicado no es tener un sistema — es mantenerlo.\n\nDesliza para ver cómo el Kit Planner te ayuda a hacerlo 👉 🌿`,
+ tags:"#Solie #KitPlanner #TipsDeOrganización #OrganizaTuVida #ProductividadFemenina #SistemaDeOrganización #HábitosPositivos #PlanificaciónSemanal #VidaOrganizada #TresPasos"},
+{f:"2025-07-11",tipo:"producto",id:"Post 27",fmt:"Individual · Blanco",his:"51.png",
+ cap:`Una libreta para cada idea. ✨\n\nLas Libretas Engargoladas de Solié son perfectas para quienes necesitan espacio para escribir, planear y crear sin límites.\n\nHojas de calidad, diseños únicos y el tamaño perfecto para llevar a todos lados.\n\nEncuéntralas en solie.mx 🌿`,
+ tags:"#Solie #LibretasEngargoladas #PapeleríaCreativa #ColecciónSolie #soliemx #AnotaTodo #LibretaBonita #HábitosCreativos #OrganizaTuVida #PapeleríaMexicana"},
+// ── SEMANA 15 (14-18 jul) · MAR/JUE/VIE ────────────────────────────────
+{f:"2025-07-15",tipo:"libros",id:"Post 47 — Carrusel",fmt:"Carrusel · Azul/cálido",his:"47.jpg",
+ cap:`¿Sabes cómo conservar las historias de tus abuelos?\n\nNo basta con las fotos. Las fotos muestran — pero las palabras explican.\n\nMás allá de las fotos te enseña cómo hacerlo, paso a paso.\n\nDesliza para ver cómo funciona 👉\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #MásAlláDeLasFotos #LibrosSolie #MemoriaFamiliar #ConservarHistorias #soliemx #HistoriasDeVida #HerenciaFamiliar #LibrosQueInspiran #EscribirParaCrecer"},
+{f:"2025-07-17",tipo:"producto",id:"Post 41 — Carrusel",fmt:"Carrusel · Verde pálido/blanco",his:"18.jpg",
+ cap:`¿Cuántas veces has llegado al súper sin lista y salido con todo menos lo que necesitabas? 🛒\n\nCon el Kit Meal Planner de Solié, eso ya no pasa.\n\nMeal planner + Shopping list + Stickers\n\nDesliza para ver todo lo que incluye 👉\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #KitMealPlanner #ListaDelSúper #MealPlanning #OrganizaTuComida #soliemx #ComerBienEsCuidarte #HábitosPositivos #VidaSaludable #PlanificaciónSemanal"},
+{f:"2025-07-18",tipo:"frase",id:"Post 17",fmt:"Carrusel · Rosa/blanco",his:"35.jpg",
+ cap:`Escribir no es solo recordar.\n\nEs entenderte a ti misma.\n\nCuando pones en palabras lo que sientes, lo que piensas, lo que quieres — empieza a tener forma. Empieza a tener sentido.\n\n¿Tienes tu libreta cerca hoy? 🌿`,
+ tags:"#Solie #EscribirParaCrecer #JournalingEnEspañol #AutoConocimiento #BienestarEmocional #DesarrolloPersonal #HábitosPositivos #Journaling #VidaIntencional #FraseInspiracional"},
+// ── SEMANA 16 (21-25 jul → 11-15 ago) · LUN/MIÉ/VIE ────────────────────
+{f:"2025-07-21",tipo:"producto",id:"Post 30 — Carrusel",fmt:"Carrusel · Blanco/crema",his:"44.jpg",
+ cap:`El Kit Planner perfecto para quienes trabajan desde casa — o desde cualquier lugar. 💻\n\nDiseñado para que tu semana tenga estructura sin perder flexibilidad.\n\nPlan semanal + Plan de hoy + To do list + Stickers\n\nDesliza para ver todo lo que incluye 👉\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #KitPlanner #TrabajoDesdeCasa #ProductividadFemenina #OrganizaTuVida #soliemx #SemanaOrganizada #PapeleríaCreativa #PlannerGirl #HábitosPositivos"},
+{f:"2025-07-23",tipo:"libros",id:"Post 31 — Carrusel",fmt:"Carrusel · Azul/blanco",his:"11.jpg",
+ cap:`Las fotos guardan momentos.\nLas palabras guardan historias.\n\nMás allá de las fotos es el libro que te guía para documentar la vida de tus seres queridos antes de que el tiempo lo haga imposible.\n\nDesliza para conocerlo 👉\n\nDisponible en solie.mx 🌿`,
+ tags:"#Solie #MásAlláDeLasFotos #LibrosSolie #MemoriaFamiliar #HistoriasDeVida #soliemx #LibrosQueInspiran #HerenciaFamiliar #PreservarRecuerdos #EscribirParaCrecer"},
+{f:"2025-07-25",tipo:"producto",id:"Post 42 — Carrusel",fmt:"Carrusel · Amarillo/multicolor",his:"10.jpg",
+ cap:`Pequeña. Bonita. Tuya. 🌿\n\nLas Libretas Mini de Solié existen en 12 diseños diferentes para que encuentres la que es exactamente tuya.\n\n8×9 cm · 70 hojas · perfectas para llevar a todos lados.\n\nDesliza para verlas todas 👉\n\nDisponibles en solie.mx ✨`,
+ tags:"#Solie #LibretasMini #ColecciónSolie #PapeleríaCreativa #soliemx #AnotaTodo #LibretaBonita #12Diseños #HábitosCreativos #OrganizaTuVida"},
+// ── EXTRA: 3 posts para cerrar la semana 17 en agosto ────────────────────
+{f:"2025-08-05",tipo:"frase",id:"Post 24 — Carrusel",fmt:"Carrusel · Blanco/multicolor",his:"52.jpg",
+ cap:`Porque organizar también puede verse bonito. ✨\n\nLos Stickers de Solié son el complemento perfecto para tu agenda — para marcar, decorar y hacer tuyo cada espacio.\n\nColoridos, duraderos y llenos de personalidad.\n\nDesliza para verlos todos 👉\n\nEncuéntralos en solie.mx 🌿`,
+ tags:"#Solie #StickersSolie #AgendaDecorada #PapeleríaCreativa #soliemx #AgendaBonita #ColecciónSolie #OrganizaTuVida #StickerAddict #PapeleríaMexicana"},
+{f:"2025-08-07",tipo:"valor",id:"Post 23 — Carrusel",fmt:"Carrusel · Blanco/multicolor",his:"44.jpg",
+ cap:`¿Cómo va tu agenda a mitad del año?\n\nAgosto es el momento perfecto para revisar: ¿qué lograste? ¿qué ajustar? ¿qué priorizar para el resto del año?\n\nDesliza para ver 3 preguntas que te van a ayudar a reflexionar 👉 🌿`,
+ tags:"#Solie #MitadDeAño #ReflexiónPersonal #OrganizaTuVida #AgendaAtemporal #HábitosPositivos #JournalingEnEspañol #AutoConocimiento #VidaIntencional #DesarrolloPersonal"},
+{f:"2025-08-08",tipo:"producto",id:"Post 48 — Carrusel",fmt:"Carrusel · Blanco/multicolor",his:"53.jpg",
+ cap:`Arranca el segundo semestre con todo. 🌿\n\nLa colección completa de Solié está pensada para que organices, escribas y crezcas — a tu ritmo, sin presión, con mucho estilo.\n\nDesliza para conocer todo lo que tenemos para ti 👉\n\nDisponible en solie.mx ✨`,
+ tags:"#Solie #ColecciónSolie #OrganizaTuVida #SegundoSemestre #soliemx #AgendaAtemporal #KitPlanner #KitMealPlanner #LibretasMini #PapeleríaCreativa"},
+];
+
+// ── HISTORIAS independientes en el calendario ─────────────────────────────────
+// 4/semana: 2 días de post + 2 días intermedios
+const calHis = [
+  // S1 (7-11 abr) post Mar/Jue/Vie
+  {f:"2025-04-07",n:"1"},{f:"2025-04-08",n:"2"},{f:"2025-04-10",n:"24"},{f:"2025-04-12",n:"27"},
+  // S2 (14-18 abr) post Lun/Mié/Vie
+  {f:"2025-04-14",n:"30"},{f:"2025-04-15",n:"6"},{f:"2025-04-16",n:"25"},{f:"2025-04-17",n:"7"},
+  // S3 (21-25 abr) post Mar/Jue/Vie
+  {f:"2025-04-21",n:"19"},{f:"2025-04-22",n:"20"},{f:"2025-04-23",n:"28"},{f:"2025-04-24",n:"4"},
+  // S4 (28 abr-2 may) post Lun/Mié/Vie
+  {f:"2025-04-28",n:"26"},{f:"2025-04-29",n:"3"},{f:"2025-05-01",n:"31"},{f:"2025-05-02",n:"13"},
+  // S5 (5-9 may) post Mar/Jue/Vie
+  {f:"2025-05-05",n:"8"},{f:"2025-05-07",n:"34"},{f:"2025-05-08",n:"37"},{f:"2025-05-09",n:"21"},
+  // S6 (12-16 may) post Lun/Mié/Vie
+  {f:"2025-05-12",n:"29"},{f:"2025-05-13",n:"9"},{f:"2025-05-15",n:"35"},{f:"2025-05-16",n:"38"},
+  // S7 (19-23 may) post Mar/Jue/Vie
+  {f:"2025-05-19",n:"36"},{f:"2025-05-20",n:"22"},{f:"2025-05-21",n:"43"},{f:"2025-05-22",n:"45"},
+  // S8 (26-30 may) post Lun/Mié/Vie
+  {f:"2025-05-26",n:"10"},{f:"2025-05-27",n:"23"},{f:"2025-05-29",n:"5"},{f:"2025-05-30",n:"32"},
+  // S9 (2-6 jun) post Mar/Jue/Vie
+  {f:"2025-06-02",n:"12"},{f:"2025-06-03",n:"33"},{f:"2025-06-04",n:"39"},{f:"2025-06-05",n:"11"},
+  // S10 (9-13 jun) post Lun/Mié/Vie
+  {f:"2025-06-09",n:"40"},{f:"2025-06-10",n:"42"},{f:"2025-06-11",n:"44"},{f:"2025-06-12",n:"48"},
+  // S11 (16-20 jun) post Mar/Jue/Vie
+  {f:"2025-06-16",n:"46"},{f:"2025-06-17",n:"41"},{f:"2025-06-18",n:"47"},{f:"2025-06-20",n:"16"},
+  // S12 (23-27 jun) post Lun/Mié/Vie
+  {f:"2025-06-23",n:"49"},{f:"2025-06-24",n:"50"},{f:"2025-06-25",n:"51"},{f:"2025-06-26",n:"52"},
+  // S13 (30 jun-4 jul) post Mar/Jue/Vie
+  {f:"2025-06-30",n:"14"},{f:"2025-07-01",n:"15"},{f:"2025-07-03",n:"17"},{f:"2025-07-04",n:"18"},
+  // S14 (7-11 jul) post Lun/Mié/Vie
+  {f:"2025-07-07",n:"53"},{f:"2025-07-08",n:"43"},{f:"2025-07-09",n:"44"},{f:"2025-07-11",n:"45"},
+  // S15 (14-18 jul) post Mar/Jue/Vie
+  {f:"2025-07-14",n:"30"},{f:"2025-07-15",n:"31"},{f:"2025-07-17",n:"32"},{f:"2025-07-18",n:"33"},
+  // S16 (21-25 jul) post Lun/Mié/Vie
+  {f:"2025-07-21",n:"46"},{f:"2025-07-22",n:"47"},{f:"2025-07-23",n:"48"},{f:"2025-07-25",n:"49"},
+  // Semana agosto
+  {f:"2025-08-04",n:"50"},{f:"2025-08-05",n:"51"},{f:"2025-08-07",n:"52"},{f:"2025-08-08",n:"53"},
+];
+
+// ── HISTORIAS CATÁLOGO ────────────────────────────────────────────────────────
+const hData=[
+  {n:"1",cat:"Lanzamiento",t:"branding",d:'"¡Estamos de regreso!" — Journaling, organización, hábitos'},
+  {n:"2",cat:"Organización",t:"valor",d:'"Tu semana no se ordena sola. Se escribe." + 3 tips'},
+  {n:"3",cat:"Journaling",t:"valor",d:'"No todo lo que sientes tiene que entenderse. Pero sí puede escribirse."'},
+  {n:"4",cat:"Hábitos",t:"valor",d:'"No necesitas motivación. Necesitas estructura." + pasos'},
+  {n:"5",cat:"Kit Meal Planner",t:"producto",d:'"Comer bien también es cuidarte."'},
+  {n:"6",cat:"Frase general",t:"frase",d:'"No todo se resuelve en un día. Pero sí puedes empezar por escribirlo."'},
+  {n:"7",cat:"Organización",t:"frase",d:'"Claridad primero, acción después."'},
+  {n:"8",cat:"Día de las Madres",t:"producto",d:'"¿Ya tienes el regalo para tu mamá?" — solie.mx'},
+  {n:"9",cat:"Journaling",t:"valor",d:'"¿Qué versión de ti mismo aparece hoy?" — Pregunta del día'},
+  {n:"10",cat:"Agenda Atemporal",t:"producto",d:'"Sin fechas. Sin presión. Sin pretextos." + CTA solie.mx'},
+  {n:"11",cat:"Guadalajara",t:"producto",d:'"Ya nos encuentras aquí" — lista de papelerías'},
+  {n:"12",cat:"Más allá de las fotos",t:"libros",d:'"Las historias de tus abuelos se están olvidando."'},
+  {n:"13",cat:"Kit Planner",t:"producto",d:'"Tu semana no se planea sola." + contenido del kit'},
+  {n:"14",cat:"Kit Planner",t:"producto",d:'"Tu semana no se planea sola." (versión 2)'},
+  {n:"15",cat:"Libretas Mini",t:"producto",d:'"Pequeña. Bonita. Tuya." — 8×9 cm · 70 hojas · 12 diseños'},
+  {n:"16",cat:"Promoción",t:"producto",d:'"Hoy envío gratis en toda la república" — solie.mx'},
+  {n:"17",cat:"Kit Meal Planner",t:"producto",d:'"Comer bien también es cuidarte." + CTA solie.mx'},
+  {n:"18",cat:"Guadalajara",t:"producto",d:'"Ya estamos en Guadalajara" — lista papelerías + solie.mx'},
+  {n:"19",cat:"Reflexión",t:"frase",d:'"No organizaste tu semana. Está bien. Mañana es otro intento."'},
+  {n:"20",cat:"Recordatorio",t:"frase",d:'"Hoy no fue el día que tenías planeado. Eso también cuenta."'},
+  {n:"21",cat:"Para ti",t:"frase",d:'"Tachaste la mitad de tu lista. La otra mitad puede esperar."'},
+  {n:"22",cat:"Humano",t:"frase",d:'"No todo lo que sientes cabe en un plan. Y está bien."'},
+  {n:"23",cat:"Recordatorio",t:"frase",d:'"Algunos días solo se sobreviven. Eso también es suficiente."'},
+  {n:"24",cat:"Organización",t:"frase",d:'"Una semana clara empieza con un papel y una intención."'},
+  {n:"25",cat:"Journaling",t:"frase",d:'"Escribir es la forma más honesta de escucharte."'},
+  {n:"26",cat:"Hábitos",t:"frase",d:'"Los hábitos no se construyen de golpe. Se escriben, uno a uno."'},
+  {n:"27",cat:"Reflexión",t:"frase",d:'"Pausa. Respira. ¿Cómo estás de verdad?"'},
+  {n:"28",cat:"Agenda Atemporal",t:"producto",d:'"Sin fechas. Sin presión. A tu ritmo." — texto solo'},
+  {n:"29",cat:"Punto y Coma",t:"libros",d:'"Hay preguntas que solo se responden cuando las escribes."'},
+  {n:"30",cat:"Kit Planner",t:"producto",d:'"Cuando organizas tu semana, proteges tu energía."'},
+  {n:"31",cat:"Journaling",t:"frase",d:'"Una idea anotada a tiempo vale más que mil pensamientos sin papel."'},
+  {n:"32",cat:"Kit Meal Planner",t:"producto",d:'"Comer bien también es cuidarte." + CTA solie.mx'},
+  {n:"33",cat:"Más allá de las fotos",t:"libros",d:'"Las historias de tus abuelos merecen ser escritas."'},
+  {n:"34",cat:"Autoconocimiento",t:"valor",d:'"¿Qué cosas te hacen sentir más tú?" — Pregunta 1'},
+  {n:"35",cat:"Autoconocimiento",t:"valor",d:'"¿Qué te gustaría aprender este año?" — Pregunta 2'},
+  {n:"36",cat:"Autoconocimiento",t:"valor",d:'"¿Qué versión de ti quieres construir?" — Pregunta 3'},
+  {n:"37",cat:"Agenda Atemporal",t:"producto",d:'"Empieza tu día con claridad." — Agenda floral con café'},
+  {n:"38",cat:"Punto y Coma",t:"libros",d:"Libro Punto y Coma lifestyle — mesa con planta y café"},
+  {n:"39",cat:"Más allá de las fotos",t:"libros",d:"Libro Más allá de las fotos en mesa — lifestyle"},
+  {n:"40",cat:"Agenda interior",t:"producto",d:'"Cada página, un momento para ti." — Tracker hábitos'},
+  {n:"41",cat:"Guadalajara",t:"producto",d:'"Ya en Guadalajara." — Papelería Mony, Nueva Escocia, TEKNIA'},
+  {n:"42",cat:"Agenda Atemporal",t:"producto",d:'"Sin fechas. Sin presión. A tu ritmo." — Agenda abierta'},
+  {n:"43",cat:"Agenda Atemporal",t:"producto",d:'"Tu espacio para organizarte." — Flatlay agenda rosa'},
+  {n:"44",cat:"Agendas Atemporales",t:"producto",d:'"Elige la tuya." — Display 6 agendas'},
+  {n:"45",cat:"Punto y Coma",t:"libros",d:'"Hay respuestas que solo aparecen cuando te detienes." — PyC en mesa'},
+  {n:"46",cat:"Agenda Atemporal",t:"producto",d:'"Tu agenda tiene un espacio para ti." — Interior + vela'},
+  {n:"47",cat:"Colección Solié",t:"producto",d:'"Tu espacio para organizarte y reconectar." — Flatlay colección'},
+  {n:"48",cat:"Kit Planner",t:"producto",d:'"Ideal para planear tu semana y tu vida." — Kit flatlay'},
+  {n:"49",cat:"Kit Meal Planner",t:"producto",d:'"Comer bien también es cuidarte." — Kit en cocina'},
+  {n:"50",cat:"Meal Planner",t:"producto",d:'"Planear tu semana es un acto de amor propio." — Mujer en cama'},
+  {n:"51",cat:"Libretas Mini",t:"producto",d:'"Tan pequeña, tan tuya. Va a donde tú vas." — Libreta en bolsa'},
+  {n:"52",cat:"Agenda Atemporal",t:"producto",d:'"Empiézala cuando quieras. No hay hojas perdidas." — Agenda colorida'},
+  {n:"53",cat:"Kit Meal Planner",t:"producto",d:'"Todo lo que necesitas para comer bien esta semana." — Kit en mesa'},
+];
+
+// ─── MESES ───────────────────────────────────────────────────────────────────
+const MONTHS = [
+  {name:"Abril",  year:2025, month:3},
+  {name:"Mayo",   year:2025, month:4},
+  {name:"Junio",  year:2025, month:5},
+  {name:"Julio",  year:2025, month:6},
+  {name:"Agosto", year:2025, month:7},
+];
+const HC = ['h-gold','h-peach','h-teal','h-purple'];
+const TL = {frase:'🌿 Frase',producto:'📦 Producto',valor:'📖 Valor',libros:'📚 Libros'};
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+let curMonth = 0, curFilter = 'all', hFilter = 'all', curPost = null;
+
+function pad(n){return String(n).padStart(2,'0')}
+function makeKey(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+
+// Build maps
+const postMap = {}, hisMap = {};
+posts.forEach(p => { postMap[p.f] = postMap[p.f]||[]; postMap[p.f].push(p); });
+calHis.forEach(h => { hisMap[h.f] = hisMap[h.f]||[]; hisMap[h.f].push(h); });
+
+// ─── MONTH TABS ───────────────────────────────────────────────────────────────
+function renderTabs(){
+  const el = document.getElementById('monthTabs');
+  el.innerHTML = '';
+  MONTHS.forEach((m,i) => {
+    const b = document.createElement('button');
+    b.className = 'mtab' + (i===curMonth?' active':'');
+    b.textContent = m.name;
+    b.onclick = () => { curMonth=i; renderTabs(); renderCal(); };
+    el.appendChild(b);
+  });
+}
+
+// ─── CALENDAR ─────────────────────────────────────────────────────────────────
+let hci = 0;
+function renderCal(){
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const {year, month} = MONTHS[curMonth];
+  const first = new Date(year, month, 1);
+  const last  = new Date(year, month+1, 0);
+  const dow   = first.getDay();
+  hci = 0;
+
+  function cell(date, other){
+    const c = document.createElement('div');
+    c.className = 'cal-cell' + (other?' other':'');
+    const num = document.createElement('div');
+    num.className = 'cal-num';
+    num.textContent = date.getDate();
+    c.appendChild(num);
+
+    const key = makeKey(date);
+    const dayPosts = postMap[key]||[];
+    const dayHis   = hisMap[key]||[];
+    const showAll  = curFilter==='all';
+    const showHis  = curFilter==='historia';
+    const evs = document.createElement('div');
+    evs.className = 'cal-evs';
+
+    // Posts
+    if(!showHis){
+      const fp = showAll ? dayPosts : dayPosts.filter(p=>p.tipo===curFilter);
+      fp.forEach(p => {
+        const ev = document.createElement('div');
+        ev.className = `cal-ev ${p.tipo}`;
+        ev.innerHTML = `<span class="ev-dot"></span><span>${p.id.replace('— Carrusel','').replace('—','').trim()}</span>`;
+        ev.onclick = e => { e.stopPropagation(); openModal(p,date); };
+        evs.appendChild(ev);
+      });
+    }
+    // Historias
+    if(showAll||showHis){
+      dayHis.forEach(h => {
+        const hi = document.createElement('div');
+        hi.className = `cal-his ${HC[hci%HC.length]}`;
+        hi.innerHTML = `<span class="his-dot"></span><span>Historia ${h.n}</span>`;
+        evs.appendChild(hi);
+        hci++;
+      });
+    }
+    c.appendChild(evs);
+    grid.appendChild(c);
+  }
+
+  for(let i=0;i<dow;i++) cell(new Date(year,month,-dow+i+1),true);
+  for(let d=1;d<=last.getDate();d++) cell(new Date(year,month,d),false);
+  const total = dow+last.getDate(), rem = total%7===0?0:7-total%7;
+  for(let i=1;i<=rem;i++) cell(new Date(year,month+1,i),true);
+}
+
+document.getElementById('legend').addEventListener('click', e => {
+  const p = e.target.closest('.lpill');
+  if(!p) return;
+  document.querySelectorAll('.lpill').forEach(x=>x.classList.remove('active'));
+  p.classList.add('active');
+  curFilter = p.dataset.f;
+  renderCal();
+});
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function openModal(p, date){
+  curPost = p;
+  document.getElementById('mDate').textContent = `${DIAS[date.getDay()]}, ${date.getDate()} de ${MESES[date.getMonth()]} de ${date.getFullYear()}`;
+  document.getElementById('mTitle').textContent = p.id;
+  document.getElementById('mTags').innerHTML = `<span class="tag ${p.tipo}">${TL[p.tipo]||p.tipo}</span>`;
+  document.getElementById('mCaption').textContent = p.cap;
+  document.getElementById('mHash').textContent = p.tags;
+  document.getElementById('mFormato').textContent = p.fmt;
+  document.getElementById('mHis').textContent = `📸 Historia ${p.his}`;
+  const btn = document.getElementById('copyBtn');
+  btn.textContent = 'Copiar todo'; btn.classList.remove('copied');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeOverlay(e){ if(e.target===document.getElementById('overlay')) closeModal(); }
+function closeModal(){ document.getElementById('overlay').classList.remove('open'); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+function copyCaption(){
+  if(!curPost) return;
+  navigator.clipboard.writeText(curPost.cap+'\n\n'+curPost.tags).then(()=>{
+    const btn=document.getElementById('copyBtn');
+    btn.textContent='¡Copiado!'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='Copiar todo'; btn.classList.remove('copied'); },2200);
+  });
+}
+
+// ─── HISTORIAS PAGE ───────────────────────────────────────────────────────────
+const tCol = {frase:'var(--pink)',producto:'var(--blue)',valor:'var(--green)',libros:'var(--purple)',branding:'var(--gold)'};
+const tLabel = {frase:'🌿 Frase',producto:'📦 Producto',valor:'📖 Valor',libros:'📚 Libros',branding:'🎨 Branding'};
+function renderH(data){
+  const g=document.getElementById('hGrid'); g.innerHTML='';
+  data.forEach(h=>{
+    const ct=h.t==='branding'?'valor':h.t;
+    const c=document.createElement('div'); c.className='hcard';
+    c.style.borderTop=`3px solid ${tCol[h.t]||'var(--gold)'}`;
+    c.innerHTML=`<div class="hcard-top"><div class="hnum">${h.n}</div><span class="tag ${ct}">${tLabel[h.t]||h.t}</span></div><div class="hdesc">${h.d}</div><div class="hcat">${h.cat}</div><div style="margin-top:10px"><span style="display:inline-flex;align-items:center;gap:5px;background:var(--cream-dark);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:500;color:var(--navy)">📸 ${h.n}.${h.n==='51'?'png':'jpg'}</span></div>`;
+    g.appendChild(c);
+  });
+}
+function filterH(){
+  const s=document.getElementById('hSearch').value.toLowerCase();
+  renderH(hData.filter(h=>{
+    const mf=hFilter==='all'||h.t===hFilter||(hFilter==='valor'&&h.t==='branding');
+    const ms=!s||h.d.toLowerCase().includes(s)||h.cat.toLowerCase().includes(s)||h.n.includes(s);
+    return mf&&ms;
+  }));
+}
+document.getElementById('hFilters').addEventListener('click',e=>{
+  const b=e.target.closest('.fbtn'); if(!b) return;
+  document.querySelectorAll('#hFilters .fbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); hFilter=b.dataset.f; filterH();
+});
+
+// ─── NAV ──────────────────────────────────────────────────────────────────────
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const idx={resumen:0,calendario:1,historias:2,guia:3}[name];
+  document.querySelectorAll('.nav-item')[idx]?.classList.add('active');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderTabs();
+renderCal();
+renderH(hData);
+</script>
+</body>
+</html>
